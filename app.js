@@ -41,6 +41,10 @@ let filters = {
   view: "all"
 };
 
+let collapsedGroups = new Set([
+  "upcoming",
+  "completed"
+]);
 
 // =========================
 // UTILITY FUNCTIONS
@@ -311,6 +315,8 @@ function renderGroup(key, label, items) {
     return "";
   }
 
+  const isCollapsed = collapsedGroups.has(key);
+
   return `
     <tr class="group-row ${key}">
       <td colspan="5">
@@ -318,21 +324,28 @@ function renderGroup(key, label, items) {
         <button
           class="group-toggle"
           data-group="${key}"
-          aria-expanded="true"
+          aria-expanded="${!isCollapsed}"
         >
-          <span>▾</span>
+
+          <span aria-hidden="true">
+            ${isCollapsed ? "▸" : "▾"}
+          </span>
 
           ${label}
 
           <span class="group-count">
             ${items.length}
           </span>
+
         </button>
 
       </td>
     </tr>
 
-    ${sortJobs(items).map(renderRow).join("")}
+    ${isCollapsed
+      ? ""
+      : sortJobs(items).map(renderRow).join("")
+    }
   `;
 }
 
@@ -497,6 +510,18 @@ function getFilteredItems() {
 function applyFilters() {
 
   const filteredItems = getFilteredItems();
+
+  const hasActiveFilters =
+  filters.search.trim() !== "" ||
+  filters.client !== "all" ||
+  filters.owner !== "all" ||
+  filters.priority !== "all" ||
+  filters.status !== "all" ||
+  filters.view !== "all";
+
+collapsedGroups = hasActiveFilters
+  ? new Set()
+  : new Set(["upcoming", "completed"]);
 
   renderJobs(filteredItems);
 
@@ -711,6 +736,142 @@ function setupFilters() {
 
 }
 
+function openJobDetails(id) {
+
+  const item = allItems.find(job => job.id === id);
+
+  if (!item) return;
+
+  const dialog = document.getElementById("job-dialog");
+
+  const details = document.getElementById("job-details");
+
+  details.innerHTML = `
+    <h3 class="detail-title">
+      ${escapeHtml(item.title)}
+    </h3>
+
+    <dl class="detail-list">
+
+      <dt>Job ID</dt>
+      <dd>${escapeHtml(item.id)}</dd>
+
+      <dt>Client</dt>
+      <dd>${escapeHtml(item.client)}</dd>
+
+      <dt>Brand</dt>
+      <dd>${escapeHtml(item.brand)}</dd>
+
+      <dt>Work type</dt>
+      <dd>${escapeHtml(item.type)}</dd>
+
+      <dt>Status</dt>
+      <dd>
+        <span class="status ${escapeHtml(item.status)}">
+          ${escapeHtml(STATUS_LABELS[item.status])}
+        </span>
+      </dd>
+
+      <dt>Priority</dt>
+      <dd>
+        <span class="priority ${escapeHtml(item.priority)}">
+          ${escapeHtml(item.priority)}
+        </span>
+      </dd>
+
+      <dt>Owners</dt>
+      <dd>
+        ${item.owners.map(escapeHtml).join(", ")}
+      </dd>
+
+      <dt>Deadline</dt>
+      <dd>
+        ${escapeHtml(item.due)}
+
+        ${isOverdue(item)
+          ? `<span class="due is-overdue">
+               (${getDaysLate(item)} days late)
+             </span>`
+          : ""
+        }
+      </dd>
+
+    </dl>
+  `;
+
+  dialog.showModal();
+}
+
+function setupJobInteractions() {
+
+  const rows = document.getElementById("rows");
+
+  rows.addEventListener("click", event => {
+
+    // Expand or collapse a group
+
+    const groupButton =
+      event.target.closest("[data-group]");
+
+    if (groupButton) {
+
+      const group = groupButton.dataset.group;
+
+      if (collapsedGroups.has(group)) {
+        collapsedGroups.delete(group);
+      } else {
+        collapsedGroups.add(group);
+      }
+
+      renderJobs(getFilteredItems());
+
+      // Restore keyboard focus after re-rendering
+      rows.querySelector(
+        `[data-group="${group}"]`
+      )?.focus();
+
+      return;
+    }
+
+
+    // Open job details
+
+    const jobButton =
+      event.target.closest("[data-id]");
+
+    if (jobButton) {
+
+      openJobDetails(jobButton.dataset.id);
+
+    }
+
+  });
+
+
+  // Close dialog when clicking outside it
+
+  const dialog = document.getElementById("job-dialog");
+
+  dialog.addEventListener("click", event => {
+
+    if (event.target !== dialog) return;
+
+    const rect = dialog.getBoundingClientRect();
+
+    const outside =
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom;
+
+    if (outside) {
+      dialog.close();
+    }
+
+  });
+
+}
+
 
 // =========================
 // INITIALISE APPLICATION
@@ -737,6 +898,7 @@ async function main() {
 
     populateFilters(allItems);
     setupFilters();
+    setupJobInteractions();
     applyFilters();
 
   } catch (error) {
