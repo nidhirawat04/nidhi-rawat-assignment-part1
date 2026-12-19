@@ -1069,3 +1069,62 @@ input::placeholder {
 .group-toggle:hover {
   background: var(--surface-hover);
 }
+
+.theme-toggle,
+.menu-toggle {
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+
+  .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .menu-toggle,
+  .theme-toggle {
+    position: relative;
+    min-height: 44px;
+  }
+
+  .menu-toggle[aria-expanded="true"] {
+    z-index: 30;
+  }
+
+  body:has(.sidebar.is-open)::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 19;
+  }
+  
+  .sidebar.is-open {
+    width: min(240px, 70vw);
+  }
+
+  .nav-link {
+    min-height: 44px;
+  }
+
+  .filter-tab {
+    min-height: 44px;
+  }
+
+  .filter-bar input,
+  .filter-bar select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+}

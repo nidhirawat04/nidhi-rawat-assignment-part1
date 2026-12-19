@@ -872,12 +872,163 @@ function setupJobInteractions() {
 
 }
 
+function setupTheme() {
+
+  const themeButton = document.getElementById("theme-toggle");
+
+  const savedTheme = localStorage.getItem("workspace-theme");
+
+  const prefersDark = window.matchMedia(
+    "(prefers-color-scheme: dark)"
+  ).matches;
+
+  let currentTheme =
+    savedTheme || (prefersDark ? "dark" : "light");
+
+  function applyTheme() {
+
+    document.documentElement.dataset.theme = currentTheme;
+
+    themeButton.textContent =
+      currentTheme === "dark"
+        ? "☀ Light mode"
+        : "☾ Dark mode";
+
+    themeButton.setAttribute(
+      "aria-pressed",
+      currentTheme === "dark"
+    );
+
+  }
+
+  applyTheme();
+
+  themeButton.addEventListener("click", () => {
+
+    currentTheme =
+      currentTheme === "dark" ? "light" : "dark";
+
+    localStorage.setItem(
+      "workspace-theme",
+      currentTheme
+    );
+
+    applyTheme();
+
+  });
+
+}
+
+function setupMobileNavigation() {
+
+  const sidebar = document.getElementById("sidebar");
+
+  const menuButton = document.getElementById("menu-toggle");
+
+  const mobileScreen = window.matchMedia(
+    "(max-width: 760px)"
+  );
+
+  function openMenu() {
+
+    sidebar.classList.add("is-open");
+
+    menuButton.setAttribute("aria-expanded", "true");
+
+    menuButton.textContent = "Close menu";
+
+  }
+
+  function closeMenu() {
+
+    sidebar.classList.remove("is-open");
+
+    menuButton.setAttribute("aria-expanded", "false");
+
+    menuButton.textContent = "Menu";
+
+  }
+
+  // Toggle sidebar
+
+  menuButton.addEventListener("click", () => {
+
+    if (sidebar.classList.contains("is-open")) {
+      closeMenu();
+    } else {
+      openMenu();
+    }
+
+  });
+
+
+  // Close when selecting a navigation option
+
+  sidebar.addEventListener("click", event => {
+
+    if (
+      mobileScreen.matches &&
+      event.target.closest(".nav-link")
+    ) {
+      closeMenu();
+      menuButton.focus();
+    }
+
+  });
+
+
+  // Close when clicking outside the sidebar
+
+  document.addEventListener("click", event => {
+
+    const clickedOutside =
+      !sidebar.contains(event.target) &&
+      !menuButton.contains(event.target);
+
+    if (
+      sidebar.classList.contains("is-open") &&
+      clickedOutside
+    ) {
+      closeMenu();
+    }
+
+  });
+
+
+  // Close using Escape key
+
+  document.addEventListener("keydown", event => {
+
+    if (
+      event.key === "Escape" &&
+      sidebar.classList.contains("is-open")
+    ) {
+      closeMenu();
+      menuButton.focus();
+    }
+
+  });
+
+
+  // Reset menu when switching to desktop
+
+  mobileScreen.addEventListener("change", () => {
+
+    closeMenu();
+
+  });
+
+}
+
 
 // =========================
 // INITIALISE APPLICATION
 // =========================
 
 async function main() {
+
+  setupTheme();
+  setupMobileNavigation();
 
   try {
 
@@ -905,12 +1056,14 @@ async function main() {
 
     console.error(error);
 
-    const errorElement = document.getElementById("load-error");
+    const errorElement =
+      document.getElementById("load-error");
 
     errorElement.hidden = false;
 
     errorElement.textContent =
       "Unable to load work data. Please refresh and try again.";
+
   }
 }
 
