@@ -1,58 +1,179 @@
-# Frontend assignment: "What do I do first?"
+# All Work — Workspace Dashboard Redesign
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+Frontend Developer Intern Assignment — Part 1  
+Wyrd Media Labs
 
-![The starting screen](docs/starting-screen.png)
+## Overview
 
-All names, clients and brands in this repo are made up.
+A redesigned All Work dashboard for a creative production workspace managing 50 jobs across five clients.
 
-## Your task
+The objective is to transform a dense work-management table into an actionable dashboard that helps team members identify priorities, deadlines and ownership without having to scan every job manually.
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+## Live Demo
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+- [Normal State — 50 jobs](https://nidhi-rawat-assignment-part1.vercel.app/)
+- [Empty State — 0 jobs](https://nidhi-rawat-assignment-part1.vercel.app/?state=empty)
+- [Overloaded State — 250 jobs](https://nidhi-rawat-assignment-part1.vercel.app/?state=overloaded)
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+## Three Key User Questions
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+When a team member opens the All Work screen at 10 AM, they should be able to answer the following questions within five seconds.
 
-**Time:** about 5 hours in total. Take up to 5 days.
+### 1. What work is overdue or blocked?
 
-**AI tools are allowed.** Add a short note on how you used them.
+Overdue and blocked jobs are surfaced through dedicated summary cards and grouped into a Needs Attention section at the top of the work table.
 
-## Run it
+Overdue jobs include explicit late indicators, making missed deadlines immediately identifiable without requiring users to compare dates manually.
 
-No install needed. From this folder:
+### 2. What needs to be completed today?
 
-```bash
-python3 -m http.server 8000
-# or: npx serve .
+A dedicated Due Today summary card displays the number of unfinished jobs due on the current reference date.
+
+Clicking the card or the Due Today tab filters the workspace to show relevant jobs, their priorities and assigned owners.
+
+### 3. Which jobs are waiting for client approval, and who owns them?
+
+The Client Review summary card provides direct access to jobs awaiting client approval.
+
+Full owner names are displayed alongside their initials, allowing users to identify the responsible team members without opening individual job details.
+
+## Design Decisions
+
+### What I Removed
+
+- Separate columns for job ID, brand and work type to reduce visual clutter.
+- The flat presentation of all jobs with equal visual importance.
+- A visible demo-state selector, since it is a testing utility rather than a production feature.
+
+The underlying job information has been retained and remains accessible through the job details dialog.
+
+### What I Grouped
+
+Jobs are organised into four meaningful sections:
+
+- **Needs Attention:** Overdue or blocked jobs.
+- **Due Today:** Remaining unfinished jobs due today.
+- **Upcoming:** Remaining unfinished work.
+- **Completed:** Finished jobs.
+
+Each job appears in only one section to avoid duplication. Jobs requiring immediate attention take precedence over other groups.
+
+Client and brand information are combined with the job title to reduce the number of separate columns.
+
+### What I Moved
+
+- Critical work metrics to the top of the dashboard.
+- Overdue and blocked jobs above less urgent work.
+- Search and filtering controls directly above the work table.
+- Secondary job information into an on-demand details dialog.
+
+Upcoming and completed groups are collapsed by default to keep immediate priorities visible.
+
+### Why These Changes?
+
+The original flat table required users to scan multiple rows and columns to understand what needed their attention.
+
+The redesigned interface prioritises actionable information, reduces cognitive load and supports faster decision-making while preserving access to the complete dataset.
+
+## Features
+
+- Interactive summary cards for overdue, blocked, due today and client review jobs.
+- Priority-based work grouping.
+- Expandable and collapsible job sections.
+- Search by job title, client, brand, owner name and role.
+- Client, owner, priority and status filters.
+- Combined filtering and reset functionality.
+- Detailed job information dialog.
+- Full owner names and roles using the provided people dataset.
+- Responsive desktop and mobile layouts.
+- Light and dark themes with persistent theme preference.
+- Empty and no-results states.
+- Support for larger datasets.
+- Keyboard-accessible controls and visible focus states.
+
+## Data Handling
+
+The dashboard uses the original JSON files provided in the starter repository:
+
+- `data/work-items.json`
+- `data/people-and-clients.json`
+
+Summary counts, job groups and filter options are generated dynamically from the dataset rather than hardcoded.
+
+The reference date provided in the work-items dataset is used for deadline calculations, ensuring consistent results across different testing dates.
+
+No backend or external database is required.
+
+## Testing Different Data States
+
+| State | URL parameter | Description |
+|---|---|---|
+| Normal | None | Original dataset containing 50 jobs |
+| Empty | `?state=empty` | Simulates a workspace with no jobs |
+| Overloaded | `?state=overloaded` | Generates 250 jobs for testing larger datasets |
+
+The overloaded state is generated from the original dataset using unique job identifiers.
+
+URL parameters allow reviewers to test different scenarios without introducing development-only controls into the main interface.
+
+## Technology Stack
+
+- HTML5
+- CSS3
+- Vanilla JavaScript (ES6+)
+- JSON
+- Git and GitHub
+- Vercel for deployment
+
+I retained the original technology stack because the assignment did not require a framework. This keeps the implementation lightweight and avoids unnecessary dependencies.
+
+## Project Structure
+
+```
+├── data/
+│   ├── work-items.json
+│   └── people-and-clients.json
+├── index.html
+├── styles.css
+├── app.js
+└── README.md
 ```
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+## Running Locally
 
-## The data
+Clone the repository:
 
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
+```bash
+git clone YOUR-REPOSITORY-URL
+```
 
-You may add fields if your design needs them; say which and why.
+Navigate into the project directory and start a local server:
 
-## How to submit
+```bash
+npx serve .
+```
 
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
+Open the local URL displayed in the terminal.
 
-## What we look at
+No project dependency installation or environment configuration is required.
 
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+## Future Improvements
+
+Given additional development time, I would consider:
+
+- Pagination or virtualised rendering for significantly larger datasets.
+- Saved filter preferences for individual team members.
+- Customisable dashboard views based on user roles.
+- Direct integration with a backend for real-time work updates.
+
+These improvements were kept outside the current scope to prioritise the core user needs.
+
+## AI Usage
+
+ChatGPT was used during development for brainstorming dashboard improvements, evaluating information hierarchy, generating and refining implementation code, debugging, and assisting with documentation.
+
+## Conclusion
+
+The redesign shifts the All Work screen from a passive list of jobs to an actionable workspace that prioritises deadlines, blockers and ownership.
+
+The focus is not simply to display all available information, but to help users quickly understand what requires their attention and take the appropriate next action.
