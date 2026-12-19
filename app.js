@@ -32,6 +32,15 @@ const PRIORITY_ORDER = {
 let allItems = [];
 let today = "";
 
+let filters = {
+  search: "",
+  client: "all",
+  owner: "all",
+  priority: "all",
+  status: "all",
+  view: "all"
+};
+
 
 // =========================
 // UTILITY FUNCTIONS
@@ -372,6 +381,336 @@ function renderJobs(items) {
     `Showing ${items.length} jobs`;
 }
 
+function populateFilters(items) {
+
+  const clients = [
+    ...new Set(items.map(item => item.client))
+  ].sort();
+
+  const owners = [
+    ...new Set(items.flatMap(item => item.owners))
+  ].sort();
+
+  document.getElementById("client-filter").innerHTML = `
+    <option value="all">All clients</option>
+
+    ${clients.map(client => `
+      <option value="${escapeHtml(client)}">
+        ${escapeHtml(client)}
+      </option>
+    `).join("")}
+  `;
+
+  document.getElementById("owner-filter").innerHTML = `
+    <option value="all">All owners</option>
+
+    ${owners.map(owner => `
+      <option value="${escapeHtml(owner)}">
+        ${escapeHtml(owner)}
+      </option>
+    `).join("")}
+  `;
+}
+
+function getFilteredItems() {
+
+  return allItems.filter(item => {
+
+    const searchText = filters.search.trim().toLowerCase();
+
+    const searchableText = [
+      item.id,
+      item.title,
+      item.client,
+      item.brand,
+      item.type,
+      ...item.owners
+    ].join(" ").toLowerCase();
+
+    const matchesSearch =
+      searchableText.includes(searchText);
+
+    const matchesClient =
+      filters.client === "all" ||
+      item.client === filters.client;
+
+    const matchesOwner =
+      filters.owner === "all" ||
+      item.owners.includes(filters.owner);
+
+    const matchesPriority =
+      filters.priority === "all" ||
+      item.priority === filters.priority;
+
+    const matchesStatus =
+      filters.status === "all" ||
+      item.status === filters.status;
+
+    let matchesView = true;
+
+    switch (filters.view) {
+
+      case "overdue":
+        matchesView = isOverdue(item);
+        break;
+
+      case "blocked":
+        matchesView = isBlocked(item);
+        break;
+
+      case "attention":
+        matchesView = needsAttention(item);
+        break;
+
+      case "today":
+        matchesView = isDueToday(item);
+        break;
+
+      case "upcoming":
+        matchesView =
+          !isCompleted(item) &&
+          !needsAttention(item) &&
+          item.due > today;
+        break;
+
+      case "client_review":
+        matchesView = item.status === "client_review";
+        break;
+
+      case "done":
+        matchesView = isCompleted(item);
+        break;
+    }
+
+    return (
+      matchesSearch &&
+      matchesClient &&
+      matchesOwner &&
+      matchesPriority &&
+      matchesStatus &&
+      matchesView
+    );
+
+  });
+}
+
+function applyFilters() {
+
+  const filteredItems = getFilteredItems();
+
+  renderJobs(filteredItems);
+
+  document.getElementById("results-count").textContent =
+    `Showing ${filteredItems.length} of ${allItems.length} jobs`;
+
+  const emptyState = document.getElementById("empty-state");
+
+  const tableContainer =
+    document.querySelector(".table-container");
+
+  const hasResults = filteredItems.length > 0;
+
+  emptyState.hidden = hasResults;
+
+  tableContainer.hidden = !hasResults;
+
+  if (!hasResults) {
+
+    document.getElementById("empty-title").textContent =
+      allItems.length === 0
+        ? "No work yet"
+        : "No matching jobs";
+
+    document.getElementById("empty-description").textContent =
+      allItems.length === 0
+        ? "There are currently no jobs in this workspace."
+        : "Try changing your search or filters.";
+
+    document.getElementById("empty-reset").hidden =
+      allItems.length === 0;
+  }
+
+  updateActiveFilters();
+}
+
+
+function updateActiveFilters() {
+
+  document.querySelectorAll(".filter-tab").forEach(button => {
+
+    const active = button.dataset.view === filters.view;
+
+    button.classList.toggle("is-active", active);
+
+    button.setAttribute("aria-pressed", active);
+
+  });
+
+
+  document.querySelectorAll(".summary-card").forEach(card => {
+
+    const active = card.dataset.filter === filters.view;
+
+    card.setAttribute("aria-pressed", active);
+
+  });
+
+
+  document.querySelectorAll("[data-client]").forEach(button => {
+
+    const active = button.dataset.client === filters.client;
+
+    button.classList.toggle("is-active", active);
+
+    button.setAttribute("aria-pressed", active);
+
+  });
+
+
+  const allWorkButton = document.getElementById("all-work-btn");
+
+  allWorkButton.classList.toggle(
+    "is-active",
+    filters.client === "all"
+  );
+
+  allWorkButton.setAttribute(
+    "aria-pressed",
+    filters.client === "all"
+  );
+}
+
+function resetFilters() {
+
+  filters = {
+    search: "",
+    client: "all",
+    owner: "all",
+    priority: "all",
+    status: "all",
+    view: "all"
+  };
+
+  document.getElementById("search-input").value = "";
+
+  document.getElementById("client-filter").value = "all";
+
+  document.getElementById("owner-filter").value = "all";
+
+  document.getElementById("priority-filter").value = "all";
+
+  document.getElementById("status-filter").value = "all";
+
+  applyFilters();
+}
+
+function setupFilters() {
+
+  // Search input
+
+  document.getElementById("search-input")
+    .addEventListener("input", event => {
+
+      filters.search = event.target.value;
+
+      applyFilters();
+
+    });
+
+
+  // Dropdown filters
+
+  const dropdowns = {
+    "client-filter": "client",
+    "owner-filter": "owner",
+    "priority-filter": "priority",
+    "status-filter": "status"
+  };
+
+  Object.entries(dropdowns).forEach(([id, key]) => {
+
+    document.getElementById(id)
+      .addEventListener("change", event => {
+
+        filters[key] = event.target.value;
+
+        applyFilters();
+
+      });
+
+  });
+
+
+  // Summary cards
+
+  document.querySelectorAll(".summary-card").forEach(card => {
+
+    card.addEventListener("click", () => {
+
+      const selectedView = card.dataset.filter;
+
+      filters.view =
+        filters.view === selectedView
+          ? "all"
+          : selectedView;
+
+      applyFilters();
+
+    });
+
+  });
+
+
+  // Quick filter tabs
+
+  document.querySelectorAll(".filter-tab").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      filters.view = button.dataset.view;
+
+      applyFilters();
+
+    });
+
+  });
+
+
+  // Sidebar client navigation
+
+  document.getElementById("client-links")
+    .addEventListener("click", event => {
+
+      const button = event.target.closest("[data-client]");
+
+      if (!button) return;
+
+      filters.client = button.dataset.client;
+
+      document.getElementById("client-filter").value =
+        filters.client;
+
+      applyFilters();
+
+    });
+
+
+  // All work navigation
+
+  document.getElementById("all-work-btn")
+    .addEventListener("click", resetFilters);
+
+
+  // Reset buttons
+
+  document.getElementById("reset-filters")
+    .addEventListener("click", resetFilters);
+
+  document.getElementById("empty-reset")
+    .addEventListener("click", resetFilters);
+
+}
+
 
 // =========================
 // INITIALISE APPLICATION
@@ -395,7 +734,10 @@ async function main() {
     updateHeader(allItems);
     renderClients(allItems);
     updateSummary(allItems);
-    renderJobs(allItems);
+
+    populateFilters(allItems);
+    setupFilters();
+    applyFilters();
 
   } catch (error) {
 
