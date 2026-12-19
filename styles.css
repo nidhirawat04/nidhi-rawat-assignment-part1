@@ -412,17 +412,6 @@ h1 {
   color: var(--muted);
 }
 
-.data-control {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.data-control label {
-  color: var(--muted);
-  font-size: 11px;
-}
-
 
 /* =========================
    SEARCH AND FILTERS
@@ -1108,7 +1097,7 @@ input::placeholder {
     background: rgba(0, 0, 0, 0.35);
     z-index: 19;
   }
-  
+
   .sidebar.is-open {
     width: min(240px, 70vw);
   }

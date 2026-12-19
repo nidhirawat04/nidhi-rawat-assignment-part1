@@ -29,6 +29,7 @@ const PRIORITY_ORDER = {
 // APPLICATION STATE
 // =========================
 
+let originalItems = [];
 let allItems = [];
 let today = "";
 
@@ -1020,6 +1021,44 @@ function setupMobileNavigation() {
 
 }
 
+function generateOverloadedData(items) {
+  return Array.from({ length: 5 }, (_, index) => {
+    return items.map(item => ({
+      ...item,
+      id: index === 0
+        ? item.id
+        : `${item.id}-COPY-${index}`,
+      owners: [...item.owners]
+    }));
+  }).flat();
+}
+
+function setupDataStates() {
+
+  const params = new URLSearchParams(
+    window.location.search
+  );
+
+  const selectedState = params.get("state");
+
+  switch (selectedState) {
+
+    case "empty":
+      allItems = [];
+      break;
+
+    case "overloaded":
+      allItems = generateOverloadedData(originalItems);
+      break;
+
+    default:
+      allItems = [...originalItems];
+      break;
+
+  }
+
+}
+
 
 // =========================
 // INITIALISE APPLICATION
@@ -1041,15 +1080,19 @@ async function main() {
     const data = await response.json();
 
     today = data.today;
-    allItems = data.items;
+    originalItems = data.items;
+
+    setupDataStates();
 
     updateHeader(allItems);
-    renderClients(allItems);
     updateSummary(allItems);
 
-    populateFilters(allItems);
+    renderClients(originalItems);
+    populateFilters(originalItems);
+
     setupFilters();
     setupJobInteractions();
+
     applyFilters();
 
   } catch (error) {
