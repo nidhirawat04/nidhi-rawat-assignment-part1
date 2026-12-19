@@ -861,10 +861,6 @@ input::placeholder {
     padding: 24px;
   }
 
-  .summary-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .work-table td,
   .work-table th {
     padding-left: 12px;
@@ -1114,6 +1110,103 @@ input::placeholder {
   .filter-bar select {
     min-height: 44px;
     font-size: 16px;
+  }
+
+}
+
+.summary-card {
+  padding: 16px;
+  gap: 6px;
+}
+
+.summary-count {
+  font-size: 32px;
+}
+
+.summary-section {
+  margin-bottom: 22px;
+}
+
+.page-head {
+  margin-bottom: 20px;
+}
+
+@media (max-width: 900px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.section-header {
+  padding: 16px 20px;
+}
+
+.filter-bar {
+  padding-bottom: 12px;
+}
+
+.work-table td {
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+
+.current-date {
+  margin-top: 12px;
+}
+
+.quick-filters {
+  gap: 16px;
+}
+
+/* Owner information */
+
+.owners {
+  white-space: normal;
+}
+
+.owner-person,
+.detail-owner {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.owner-person + .owner-person,
+.detail-owner + .detail-owner {
+  margin-top: 6px;
+}
+
+.owner-avatar {
+  flex-shrink: 0;
+  margin-right: 0;
+}
+
+.owner-name {
+  font-size: 11px;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.owner-role {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.detail-owner .owner-name {
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+
+  .owner-name {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .owner-person {
+    gap: 5px;
   }
 
 }

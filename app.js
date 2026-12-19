@@ -28,6 +28,8 @@ const PRIORITY_ORDER = {
 // =========================
 // APPLICATION STATE
 // =========================
+let people = [];
+let clientsData = [];
 
 let originalItems = [];
 let allItems = [];
@@ -50,6 +52,24 @@ let collapsedGroups = new Set([
 // =========================
 // UTILITY FUNCTIONS
 // =========================
+
+function getPerson(initials) {
+  return people.find(
+    person => person.initials === initials
+  );
+}
+
+function getOwnerName(initials) {
+  const person = getPerson(initials);
+
+  return person ? person.name : initials;
+}
+
+function getOwnerRole(initials) {
+  const person = getPerson(initials);
+
+  return person ? person.role : "";
+}
 
 function formatDue(iso) {
   const [, month, day] = iso.split("-").map(Number);
@@ -279,10 +299,20 @@ function renderRow(item) {
 
       <td class="owners" data-label="Owners">
         ${item.owners.map(owner => `
-          <span class="owner-avatar">
-            ${escapeHtml(owner)}
-          </span>
+          <div class="owner-person">
+
+            <span class="owner-avatar" aria-hidden="true">
+              ${escapeHtml(owner)}
+            </span>
+
+            <span class="owner-name"
+              title="${escapeHtml(getOwnerRole(owner))}">
+              ${escapeHtml(getOwnerName(owner))}
+            </span>
+
+          </div>
         `).join("")}
+
       </td>
 
       <td data-label="Priority">
@@ -420,7 +450,7 @@ function populateFilters(items) {
 
     ${owners.map(owner => `
       <option value="${escapeHtml(owner)}">
-        ${escapeHtml(owner)}
+        ${escapeHtml(getOwnerName(owner))}
       </option>
     `).join("")}
   `;
@@ -438,7 +468,9 @@ function getFilteredItems() {
       item.client,
       item.brand,
       item.type,
-      ...item.owners
+      ...item.owners,
+      ...item.owners.map(getOwnerName),
+      ...item.owners.map(getOwnerRole)
     ].join(" ").toLowerCase();
 
     const matchesSearch =
@@ -781,9 +813,29 @@ function openJobDetails(id) {
       </dd>
 
       <dt>Owners</dt>
-      <dd>
-        ${item.owners.map(escapeHtml).join(", ")}
-      </dd>
+        <dd class="detail-owners">
+
+          ${item.owners.map(owner => `
+            <div class="detail-owner">
+
+              <span class="owner-avatar" aria-hidden="true">
+                ${escapeHtml(owner)}
+              </span>
+
+              <div>
+                <span class="owner-name">
+                  ${escapeHtml(getOwnerName(owner))}
+                </span>
+
+                <span class="owner-role">
+                  ${escapeHtml(getOwnerRole(owner))}
+                </span>
+              </div>
+
+            </div>
+          `).join("")}
+
+        </dd>
 
       <dt>Deadline</dt>
       <dd>
@@ -1071,16 +1123,24 @@ async function main() {
 
   try {
 
-    const response = await fetch("data/work-items.json");
+    const [workResponse, peopleResponse] = await Promise.all([
+      fetch("data/work-items.json"),
+      fetch("data/people-and-clients.json")
+    ]);
 
-    if (!response.ok) {
-      throw new Error("Unable to load work data");
+    if (!workResponse.ok || !peopleResponse.ok) {
+      throw new Error("Unable to load workspace data");
     }
 
-    const data = await response.json();
+    const data = await workResponse.json();
+
+    const peopleData = await peopleResponse.json();
 
     today = data.today;
     originalItems = data.items;
+
+    people = peopleData.people;
+    clientsData = peopleData.clients;
 
     setupDataStates();
 
@@ -1105,7 +1165,7 @@ async function main() {
     errorElement.hidden = false;
 
     errorElement.textContent =
-      "Unable to load work data. Please refresh and try again.";
+      "Unable to load workspace data. Please refresh and try again.";
 
   }
 }
