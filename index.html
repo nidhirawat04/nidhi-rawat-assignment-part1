@@ -1,58 +1,318 @@
+
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>All work · Workspace</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:wght@400;500;600&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
-  <aside class="sidebar">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+
     <div class="brand">Workspace</div>
-    <nav>
+
+    <nav aria-label="Main navigation">
+
       <p class="nav-label">Production</p>
-      <a class="nav-link is-active" href="#">All work</a>
-      <a class="nav-link" href="#">Shoots</a>
-      <a class="nav-link" href="#">Post</a>
-      <a class="nav-link" href="#">Deliveries</a>
+
+      <button class="nav-link is-active" id="all-work-btn">
+        All work
+      </button>
 
       <p class="nav-label">Clients</p>
+
       <div id="client-links"></div>
 
-      <p class="nav-label">Internal</p>
-      <a class="nav-link" href="#">Admin</a>
-      <a class="nav-link" href="#">Hiring</a>
     </nav>
+
+    <div class="sidebar-bottom">
+      <p>Production workspace</p>
+    </div>
+
   </aside>
 
+
+  <!-- Main Content -->
   <main class="main">
+
+    <!-- Page Header -->
     <header class="page-head">
-      <p class="eyebrow">Production</p>
-      <h1>All work</h1>
-      <p class="subtitle" id="subtitle"></p>
+
+      <div class="header-content">
+
+        <div>
+          <p class="eyebrow">Production / Overview</p>
+          <h1>All work</h1>
+          <p class="subtitle" id="subtitle"></p>
+        </div>
+
+        <div class="header-actions">
+
+          <button id="menu-toggle" class="menu-toggle"
+            aria-controls="sidebar" aria-expanded="false">
+            Menu
+          </button>
+
+          <button id="theme-toggle" class="theme-toggle">
+            Dark mode
+          </button>
+
+        </div>
+
+      </div>
+
+      <p class="current-date" id="current-date"></p>
+
     </header>
 
-    <table class="work-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Title</th>
-          <th>Client</th>
-          <th>Brand</th>
-          <th>Type</th>
-          <th>Status</th>
-          <th>Priority</th>
-          <th>Owners</th>
-          <th>Due</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
+
+    <!-- Summary Cards -->
+    <section class="summary-section" aria-label="Work summary">
+
+      <div class="summary-grid">
+
+        <button class="summary-card overdue-card"
+          data-filter="overdue" aria-pressed="false">
+
+          <span class="summary-label">Overdue</span>
+
+          <strong class="summary-count" id="overdue-count">0</strong>
+
+          <span class="summary-description">
+            Past their deadline
+          </span>
+
+        </button>
+
+
+        <button class="summary-card blocked-card"
+          data-filter="blocked" aria-pressed="false">
+
+          <span class="summary-label">Blocked</span>
+
+          <strong class="summary-count" id="blocked-count">0</strong>
+
+          <span class="summary-description">
+            Unable to progress
+          </span>
+
+        </button>
+
+
+        <button class="summary-card today-card"
+          data-filter="today" aria-pressed="false">
+
+          <span class="summary-label">Due today</span>
+
+          <strong class="summary-count" id="today-count">0</strong>
+
+          <span class="summary-description">
+            Today's deadlines
+          </span>
+
+        </button>
+
+
+        <button class="summary-card review-card"
+          data-filter="client_review" aria-pressed="false">
+
+          <span class="summary-label">Client review</span>
+
+          <strong class="summary-count" id="review-count">0</strong>
+
+          <span class="summary-description">
+            Awaiting client review
+          </span>
+
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- Work Section -->
+    <section class="work-section">
+
+      <div class="section-header">
+
+        <div>
+          <h2>Work overview</h2>
+          <p id="results-count" aria-live="polite"></p>
+        </div>
+
+        <div class="data-control">
+
+          <label for="data-state">Data state</label>
+
+          <select id="data-state">
+            <option value="normal">Normal</option>
+            <option value="empty">Empty</option>
+            <option value="overloaded">Overloaded (5x)</option>
+          </select>
+
+        </div>
+
+      </div>
+
+
+      <!-- Search and Filters -->
+      <div class="filter-bar">
+
+        <div class="search-wrapper">
+
+          <label for="search-input" class="sr-only">
+            Search jobs
+          </label>
+
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Search jobs, clients, brands..."
+          >
+
+        </div>
+
+        <select id="client-filter" aria-label="Filter by client">
+          <option value="all">All clients</option>
+        </select>
+
+        <select id="owner-filter" aria-label="Filter by owner">
+          <option value="all">All owners</option>
+        </select>
+
+        <select id="priority-filter" aria-label="Filter by priority">
+          <option value="all">All priorities</option>
+          <option value="urgent">Urgent</option>
+          <option value="high">High</option>
+          <option value="normal">Normal</option>
+          <option value="low">Low</option>
+        </select>
+
+        <select id="status-filter" aria-label="Filter by status">
+          <option value="all">All statuses</option>
+          <option value="todo">To do</option>
+          <option value="in_progress">In progress</option>
+          <option value="client_review">Client review</option>
+          <option value="blocked">Blocked</option>
+          <option value="done">Done</option>
+        </select>
+
+        <button id="reset-filters" class="reset-btn">
+          Reset
+        </button>
+
+      </div>
+
+
+      <!-- Quick Filters -->
+      <div class="quick-filters" aria-label="Quick filters">
+
+        <button class="filter-tab is-active"
+          data-view="all" aria-pressed="true">
+          All work
+        </button>
+
+        <button class="filter-tab"
+          data-view="attention" aria-pressed="false">
+          Needs attention
+        </button>
+
+        <button class="filter-tab"
+          data-view="today" aria-pressed="false">
+          Due today
+        </button>
+
+        <button class="filter-tab"
+          data-view="upcoming" aria-pressed="false">
+          Upcoming
+        </button>
+
+        <button class="filter-tab"
+          data-view="done" aria-pressed="false">
+          Completed
+        </button>
+
+      </div>
+
+
+      <!-- Work Table -->
+      <div class="table-container">
+
+        <table class="work-table">
+
+          <thead>
+            <tr>
+              <th scope="col">Job / Client</th>
+              <th scope="col">Status</th>
+              <th scope="col">Owners</th>
+              <th scope="col">Priority</th>
+              <th scope="col">Deadline</th>
+            </tr>
+          </thead>
+
+          <tbody id="rows"></tbody>
+
+        </table>
+
+      </div>
+
+
+      <!-- Empty State -->
+      <div class="empty-state" id="empty-state" hidden>
+
+        <div class="empty-icon">✓</div>
+
+        <h3 id="empty-title">No work to display</h3>
+
+        <p id="empty-description">
+          There are no jobs matching your current filters.
+        </p>
+
+        <button id="empty-reset" class="reset-btn">
+          Reset filters
+        </button>
+
+      </div>
+
+      <p id="load-error" role="alert" hidden></p>
+
+    </section>
+
   </main>
 
+
+  <!-- Job Details -->
+  <dialog id="job-dialog" class="job-dialog">
+
+    <div class="dialog-header">
+
+      <h2>Job details</h2>
+
+      <form method="dialog">
+        <button aria-label="Close job details">Close</button>
+      </form>
+
+    </div>
+
+    <div id="job-details"></div>
+
+  </dialog>
+
+
   <script type="module" src="app.js"></script>
+
 </body>
+
 </html>
